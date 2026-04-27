@@ -40,6 +40,9 @@ try:
 except ImportError:
     HAS_MPL = False
 
+# Default results directory lives next to this script: tests/results/
+_DEFAULT_RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
+
 
 # Thresholds for the scaling verdict (applied to p50 latency vs baseline N=1)
 LATENCY_DEGRADATION_GOOD = 1.25     # <1.25x = scales well
@@ -636,7 +639,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     p.add_argument("summary_json", nargs="?", default=None,
                    help="Path to summary_*.json (default: latest in --results-dir).")
-    p.add_argument("--results-dir", default="./results",
+    p.add_argument("--results-dir", default=_DEFAULT_RESULTS_DIR,
                    help="Directory to scan for summary_*.json when no path is given.")
     p.add_argument("--output-dir", default=None,
                    help="Where to write the report (default: results/report_<ts>/).")

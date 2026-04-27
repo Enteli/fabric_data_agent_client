@@ -199,4 +199,5 @@ Desktop.ini
 *~
 
 # Concurrency test outputs
+tests/results/
 results/

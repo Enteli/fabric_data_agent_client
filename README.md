@@ -235,19 +235,29 @@ python example_usage.py
 
 ## Concurrency / Scalability Testing
 
-The repo includes `concurrency_test.py`, a harness that fires batches of simultaneous
-`client.ask(...)` calls at ramping concurrency levels and records per-call and per-level
-metrics (latency p50/p95/p99, throughput, success rate, error breakdown).
+The concurrency test suite lives in [`tests/`](tests/):
+
+- `tests/concurrency_test.py` — harness that fires batches of simultaneous
+  `client.ask(...)` calls at ramping concurrency levels and records per-call
+  and per-level metrics (latency p50/p95/p99, throughput, success rate, error
+  breakdown).
+- `tests/report.py` — builds a scalability report (text + Markdown + PNG
+  charts) from a previous run.
+- `tests/md_to_pdf.py` — renders the Markdown report to PDF (pure Python).
 
 ```bash
 # Default ramp: 1..10, 20..100 step 10, 200..1000 step 100
-python concurrency_test.py --prompt "What tables are available?"
+python tests/concurrency_test.py --prompt "What tables are available?"
 
-# Smoke test (cap at 10 concurrent, skip sanity, short prompt):
-python concurrency_test.py --max-level 10 --prompt "hello"
+# Smoke test (cap at 10 concurrent, short prompt):
+python tests/concurrency_test.py --max-level 10 --prompt "hello"
 
 # Test many logical clients sharing one browser login:
-python concurrency_test.py --mode per-call --max-level 50
+python tests/concurrency_test.py --mode per-call --max-level 50
+
+# Build a report from the latest run, then convert to PDF:
+python tests/report.py
+python tests/md_to_pdf.py tests/results/report_<ts>/report.md
 ```
 
 Key flags:
@@ -259,14 +269,14 @@ Key flags:
 - `--failure-threshold 0.5` — abort the ramp once a level's failure rate exceeds this.
 - `--timeout`, `--cooldown`, `--output-dir`, `--max-level`, `--skip-sanity` — see `--help`.
 
-Outputs land in `./results/` as `summary_<ts>.csv`, `calls_<ts>.csv`, and
+Outputs land in `tests/results/` as `summary_<ts>.csv`, `calls_<ts>.csv`, and
 `summary_<ts>.json`. A pre-ramp single-call sanity check is run first to verify the
 existing client still works against your data agent.
 
 Quick self-check (no auth, no network):
 
 ```bash
-python concurrency_test.py --self-test
+python tests/concurrency_test.py --self-test
 ```
 
 ## API Reference

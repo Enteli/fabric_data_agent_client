@@ -50,6 +50,14 @@ try:
 except Exception:
     pass
 
+# Allow running from anywhere: ensure the repo root (parent dir) is importable
+# so `fabric_data_agent_client` resolves regardless of CWD.
+_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+# Default output directory lives next to this script: tests/results/
+_DEFAULT_OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
+
 from fabric_data_agent_client import FabricDataAgentClient
 
 
@@ -512,7 +520,7 @@ def _build_argparser() -> argparse.ArgumentParser:
                    help="Abort ramp when failures/N exceeds this fraction.")
     p.add_argument("--cooldown", type=float, default=5.0,
                    help="Seconds to sleep between levels.")
-    p.add_argument("--output-dir", default="./results",
+    p.add_argument("--output-dir", default=_DEFAULT_OUTPUT_DIR,
                    help="Directory for CSV/JSON outputs.")
     p.add_argument("--max-level", type=int, default=None,
                    help="Optional hard cap on concurrency (levels above this are skipped).")
