@@ -197,3 +197,6 @@ Desktop.ini
 *.swp
 *.swo
 *~
+
+# Concurrency test outputs
+results/

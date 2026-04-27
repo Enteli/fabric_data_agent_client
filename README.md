@@ -233,6 +233,42 @@ python fabric_data_agent_client.py
 python example_usage.py
 ```
 
+## Concurrency / Scalability Testing
+
+The repo includes `concurrency_test.py`, a harness that fires batches of simultaneous
+`client.ask(...)` calls at ramping concurrency levels and records per-call and per-level
+metrics (latency p50/p95/p99, throughput, success rate, error breakdown).
+
+```bash
+# Default ramp: 1..10, 20..100 step 10, 200..1000 step 100
+python concurrency_test.py --prompt "What tables are available?"
+
+# Smoke test (cap at 10 concurrent, skip sanity, short prompt):
+python concurrency_test.py --max-level 10 --prompt "hello"
+
+# Test many logical clients sharing one browser login:
+python concurrency_test.py --mode per-call --max-level 50
+```
+
+Key flags:
+
+- `--mode shared` (default) — one `FabricDataAgentClient` reused across all workers.
+- `--mode per-call` — one lightweight client **per worker**, all sharing the master's
+  credential/token (no extra browser popups). Useful for exercising per-client state.
+- `--levels "1-10,20-100:10,200-1000:100"` — ramp spec.
+- `--failure-threshold 0.5` — abort the ramp once a level's failure rate exceeds this.
+- `--timeout`, `--cooldown`, `--output-dir`, `--max-level`, `--skip-sanity` — see `--help`.
+
+Outputs land in `./results/` as `summary_<ts>.csv`, `calls_<ts>.csv`, and
+`summary_<ts>.json`. A pre-ramp single-call sanity check is run first to verify the
+existing client still works against your data agent.
+
+Quick self-check (no auth, no network):
+
+```bash
+python concurrency_test.py --self-test
+```
+
 ## API Reference
 
 ### FabricDataAgentClient
