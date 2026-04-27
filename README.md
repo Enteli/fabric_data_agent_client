@@ -279,6 +279,51 @@ Quick self-check (no auth, no network):
 python tests/concurrency_test.py --self-test
 ```
 
+### End-to-end example
+
+A typical workflow — run a ramp, build a scalability report, and render it to PDF:
+
+```bash
+# 1. Run the ramp (1..10, 20..100 step 10, 200..1000 step 100 by default).
+#    A browser window opens once for interactive sign-in; the same token is
+#    reused for every concurrent worker.
+python tests/concurrency_test.py \
+    --prompt "What tables are available?" \
+    --mode per-call \
+    --max-level 100 \
+    --failure-threshold 0.5
+
+# 2. Build a scalability report from the latest run in tests/results/.
+#    Prints a text summary and writes report.md + 5 PNG charts.
+python tests/report.py
+
+# 3. Render the Markdown report to PDF (pure Python — no system deps).
+#    The output dir from step 2 is printed at the end of its run; substitute
+#    that <ts> below.
+python tests/md_to_pdf.py tests/results/report_<ts>/report.md
+
+# Optional: open the PDF (macOS)
+open tests/results/report_<ts>/report.pdf
+```
+
+Each run produces, under `tests/results/`:
+
+- `summary_<ts>.csv` / `summary_<ts>.json` — per-level aggregates
+  (p50/p95/p99 latency, throughput, success rate, error breakdown).
+- `calls_<ts>.csv` — every individual call with latency, status,
+  error class, and a truncated response preview.
+- `report_<ts>/` — Markdown report, PDF (after step 3), and PNG charts
+  (latency distribution, percentiles, throughput, errors/success,
+  errors-by-type), all log-scaled on the concurrency axis.
+
+`tests/report.py` re-classifies legacy CSV runs so HTTP 429 / 500 / connection
+errors that the SDK returns as plain `"Error: ..."` strings are correctly
+counted as failures. You can also point it at a specific run:
+
+```bash
+python tests/report.py tests/results/summary_20260427-090503.json
+```
+
 ## API Reference
 
 ### FabricDataAgentClient
